@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los microservicios corren en el computador por http (sin certificado), por eso se permite tráfico sin cifrar.
+     La API de feriados usa https. En producción los microservicios tendrían https y esta opción se quitaría. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
