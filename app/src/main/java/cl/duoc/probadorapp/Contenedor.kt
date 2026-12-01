@@ -8,6 +8,14 @@ import cl.duoc.probadorapp.data.local.BaseDatosLocal
 import cl.duoc.probadorapp.data.local.PersistenciaOperacion
 import cl.duoc.probadorapp.data.local.PreferenciasEquipo
 import cl.duoc.probadorapp.data.local.RepositorioDatosLocales
+import cl.duoc.probadorapp.data.remote.ApiFeriados
+import cl.duoc.probadorapp.data.remote.ApiIncidencias
+import cl.duoc.probadorapp.data.remote.ApiPersonal
+import cl.duoc.probadorapp.data.remote.ClientesRed
+import cl.duoc.probadorapp.data.remote.RepositorioFeriados
+import cl.duoc.probadorapp.data.remote.RepositorioRemotoIncidencias
+import cl.duoc.probadorapp.data.remote.RepositorioRemotoPersonal
+import cl.duoc.probadorapp.data.remote.SincronizacionRemota
 import cl.duoc.probadorapp.data.repository.DatosIniciales
 import cl.duoc.probadorapp.data.repository.RepositorioTienda
 import cl.duoc.probadorapp.data.repository.RepositorioTiendaLocal
@@ -41,7 +49,8 @@ import java.util.Calendar
 
 /**
  * Crea las dependencias de la aplicación una sola vez (inicio de la aplicación, 4.5.2).
- * En la etapa con Firebase se cambia [repo] por la implementación con Firestore.
+ * Room guarda la copia local y [sincronizacion] la envía a los microservicios propios
+ * (ms-incidencias y ms-personal) con Retrofit. [feriados] consume la API externa.
  */
 class Contenedor(context: Context) {
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -65,6 +74,19 @@ class Contenedor(context: Context) {
     val equipo = RepositorioEquipo(db.equipoDao())
     val avisos = AvisosAlertas(context.applicationContext, repo, sesion)
 
+    // Retrofit: microservicios propios y API externa
+    val remotoIncidencias = RepositorioRemotoIncidencias(ClientesRed.crear(BuildConfig.URL_MS_INCIDENCIAS, ApiIncidencias::class.java))
+    val remotoPersonal = RepositorioRemotoPersonal(ClientesRed.crear(BuildConfig.URL_MS_PERSONAL, ApiPersonal::class.java))
+    val sincronizacion = SincronizacionRemota(
+        repo = repo,
+        remotoIncidencias = remotoIncidencias,
+        remotoPersonal = remotoPersonal,
+        reloj = reloj,
+        alCerrarIncidencia = { motor.cerrarIncidencia(it) },
+        alEliminarIncidencia = { motor.eliminarIncidencia(it) },
+    )
+    val feriados = RepositorioFeriados(ClientesRed.crear(BuildConfig.URL_FERIADOS, ApiFeriados::class.java))
+
     private val listoFlujo = MutableStateFlow(false)
 
     /** Indica que ya se recuperaron los datos guardados y la sesión. */
@@ -82,8 +104,9 @@ class Contenedor(context: Context) {
             motor.aplicarAjustes(guardadosAjustes.parametros, guardadosAjustes.minimos)
             equipo.cargar()
 
-            // 2. Desde aquí, cada cambio se guarda en Room
+            // 2. Desde aquí, cada cambio se guarda en Room y se envía a los microservicios
             persistencia.sincronizar(alcance, repo)
+            sincronizacion.iniciar(alcance)
 
             // 3. Sesión guardada en DataStore: se recupera bloqueada
             preferencias.leerSesion()?.let { sesion.restaurar(it) }
