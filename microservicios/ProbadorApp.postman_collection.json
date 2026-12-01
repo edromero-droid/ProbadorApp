@@ -1,0 +1,369 @@
+{
+  "info": {
+    "_postman_id": "2474d9f0-c96e-47ee-a57a-2cb27c978efb",
+    "name": "ProbadorApp - Microservicios (DSY1105 Grupo 6)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "ms-incidencias (8081)",
+      "item": [
+        {
+          "name": "Listar incidencias",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias"
+          }
+        },
+        {
+          "name": "Listar incidencias abiertas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias?abierta=true"
+          }
+        },
+        {
+          "name": "Crear incidencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"inc-postman-1\",\n  \"probadorId\": \"mujer-3\",\n  \"tipo\": \"PROBADOR_DANADO\",\n  \"descripcion\": \"Espejo trizado en la esquina inferior\",\n  \"usuarioUid\": \"valentina\",\n  \"fecha\": 1764000000000,\n  \"abierta\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar incidencia",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias/inc-postman-1"
+          }
+        },
+        {
+          "name": "Actualizar incidencia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias/inc-postman-1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"inc-postman-1\",\n  \"probadorId\": \"mujer-3\",\n  \"tipo\": \"PROBADOR_DANADO\",\n  \"descripcion\": \"Espejo trizado, se pidió reemplazo\",\n  \"usuarioUid\": \"valentina\",\n  \"fecha\": 1764000000000,\n  \"abierta\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cerrar incidencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias/inc-postman-1/cerrar"
+          }
+        },
+        {
+          "name": "Eliminar incidencia",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias/inc-postman-1"
+          }
+        },
+        {
+          "name": "Crear incidencia inválida (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/incidencias",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"x\",\n  \"probadorId\": \"mujer-3\",\n  \"tipo\": \"PROBADOR_DANADO\",\n  \"descripcion\": \"corta\",\n  \"usuarioUid\": \"valentina\",\n  \"fecha\": 1764000000000,\n  \"abierta\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar objetos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/objetos"
+          }
+        },
+        {
+          "name": "Crear objeto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/objetos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"obj-postman-1\",\n  \"probadorId\": \"hombre-2\",\n  \"tipo\": \"BILLETERA\",\n  \"descripcion\": \"Billetera negra de cuero\",\n  \"registradoPor\": \"matias\",\n  \"fecha\": 1764000000000,\n  \"estado\": \"GUARDADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Entregar objeto (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/objetos/obj-postman-1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"obj-postman-1\",\n  \"probadorId\": \"hombre-2\",\n  \"tipo\": \"BILLETERA\",\n  \"descripcion\": \"Billetera negra de cuero\",\n  \"registradoPor\": \"matias\",\n  \"fecha\": 1764000000000,\n  \"estado\": \"ENTREGADO\",\n  \"cierre\": 1764000600000,\n  \"cerradoPor\": \"matias\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar objeto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8081/api/objetos/obj-postman-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ms-personal (8082)",
+      "item": [
+        {
+          "name": "Listar movimientos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/movimientos"
+          }
+        },
+        {
+          "name": "Crear movimiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/movimientos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"mov-postman-1\",\n  \"usuarioUid\": \"diego\",\n  \"origenId\": \"hombre\",\n  \"destinoId\": \"mujer\",\n  \"tipo\": \"DIRECTO\",\n  \"hora\": 1764000000000,\n  \"autorUid\": \"ana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Movimientos de una persona",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/movimientos?usuarioUid=diego"
+          }
+        },
+        {
+          "name": "Eliminar movimiento",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/movimientos/mov-postman-1"
+          }
+        },
+        {
+          "name": "Listar solicitudes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/solicitudes"
+          }
+        },
+        {
+          "name": "Crear solicitud",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/solicitudes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"sol-postman-1\",\n  \"solicitanteUid\": \"matias\",\n  \"departamentoOrigen\": \"hombre\",\n  \"departamentoPedido\": \"nino\",\n  \"estado\": \"PENDIENTE\",\n  \"creada\": 1764000000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechazar solicitud (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/solicitudes/sol-postman-1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"sol-postman-1\",\n  \"solicitanteUid\": \"matias\",\n  \"departamentoOrigen\": \"hombre\",\n  \"departamentoPedido\": \"nino\",\n  \"estado\": \"RECHAZADA\",\n  \"creada\": 1764000000000,\n  \"respuesta\": 1764000600000,\n  \"respondidaPor\": \"fernanda\",\n  \"motivo\": \"Sin personal disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar solicitud",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:8082/api/solicitudes/sol-postman-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "API externa (Nager.Date)",
+      "item": [
+        {
+          "name": "Feriados de Chile 2026",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "https://date.nager.at/api/v3/PublicHolidays/2026/CL"
+          }
+        }
+      ]
+    }
+  ]
+}
