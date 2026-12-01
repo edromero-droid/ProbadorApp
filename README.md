@@ -12,7 +12,7 @@
 **Asignatura:** DSY1105 Desarrollo de Aplicaciones Móviles, sección 009V, Grupo 6
 **Docente:** Sergio Fuentes
 **Repositorio:** https://github.com/edromero-droid/ProbadorApp
-**Trello:** (agregar aquí el enlace al tablero)
+**Trello:** https://trello.com/b/AKXJX9Qq/probadorappgrupo6-ep4
 
 La especificación completa está en *ProbadorApp_Especificacion_y_Diseno_v3.0.pdf*.
 
