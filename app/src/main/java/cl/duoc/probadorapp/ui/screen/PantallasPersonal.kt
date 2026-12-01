@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Badge
@@ -77,6 +78,7 @@ import cl.duoc.probadorapp.ui.viewmodel.HistorialViewModel
 import cl.duoc.probadorapp.ui.viewmodel.JefaturaViewModel
 import cl.duoc.probadorapp.ui.viewmodel.MoverPersonaViewModel
 import cl.duoc.probadorapp.ui.viewmodel.PersonaUi
+import cl.duoc.probadorapp.ui.viewmodel.FeriadosViewModel
 import cl.duoc.probadorapp.ui.viewmodel.PersonalViewModel
 import cl.duoc.probadorapp.ui.viewmodel.ResponderSolicitudViewModel
 import cl.duoc.probadorapp.ui.viewmodel.SolicitudUi
@@ -102,8 +104,11 @@ fun PantallaPersonal(
     alVerHistorial: (String) -> Unit,
     alCambiarJefatura: () -> Unit,
     alSolicitudes: () -> Unit,
+    feriados: FeriadosViewModel? = null,
+    alVerFeriados: () -> Unit = {},
 ) {
     val ui by vm.estado.collectAsStateWithLifecycle()
+    val feriadosUi = feriados?.estado?.collectAsStateWithLifecycle()?.value
     Scaffold(topBar = { BarraSuperior("Personal y cobertura") }) { relleno ->
         LazyColumn(
             Modifier.fillMaxSize().padding(relleno).padding(horizontal = 16.dp),
@@ -121,6 +126,21 @@ fun PantallaPersonal(
                             Text("Cobertura: ${ui.cobertura} de mínimo ${ui.minimo}", color = texto, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                             Text(if (cumple) "Cumple el mínimo de vendedores en turno" else "Bajo el mínimo de vendedores en turno", color = texto)
                             Text("Jefe: ${ui.jefe}", color = texto, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            // API externa: el próximo feriado ayuda a planificar el personal mínimo.
+            feriadosUi?.proximo?.let { f ->
+                item {
+                    Card(onClick = alVerFeriados, modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Event, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Próximo feriado: ${f.nombre}", fontWeight = FontWeight.Bold)
+                                Text(feriadosUi?.recomendacion ?: "${f.fechaTexto} · ${f.cuando}", style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                 }

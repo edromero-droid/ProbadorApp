@@ -24,7 +24,9 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
@@ -76,6 +78,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import cl.duoc.probadorapp.BuildConfig
 import cl.duoc.probadorapp.Contenedor
 import cl.duoc.probadorapp.domain.model.Rol
 import cl.duoc.probadorapp.domain.model.UsoEquipo
@@ -91,6 +94,7 @@ import cl.duoc.probadorapp.ui.screen.PantallaCola
 import cl.duoc.probadorapp.ui.screen.PantallaConfigurarProbador
 import cl.duoc.probadorapp.ui.screen.PantallaDetalle
 import cl.duoc.probadorapp.ui.screen.PantallaEquipo
+import cl.duoc.probadorapp.ui.screen.PantallaFeriados
 import cl.duoc.probadorapp.ui.screen.PantallaHistorial
 import cl.duoc.probadorapp.ui.screen.PantallaIncidencias
 import cl.duoc.probadorapp.ui.screen.PantallaInicioSesion
@@ -107,6 +111,7 @@ import cl.duoc.probadorapp.ui.screen.PantallaReportarIncidencia
 import cl.duoc.probadorapp.ui.screen.PantallaResponderSolicitud
 import cl.duoc.probadorapp.ui.screen.PantallaResumenIncidencia
 import cl.duoc.probadorapp.ui.screen.PantallaSimulador
+import cl.duoc.probadorapp.ui.screen.PantallaSincronizacion
 import cl.duoc.probadorapp.ui.screen.PantallaSolicitudes
 import cl.duoc.probadorapp.ui.screen.PantallaTurnos
 import cl.duoc.probadorapp.ui.viewmodel.AjustesViewModel
@@ -117,6 +122,7 @@ import cl.duoc.probadorapp.ui.viewmodel.DesbloqueoViewModel
 import cl.duoc.probadorapp.ui.viewmodel.DestinoAlerta
 import cl.duoc.probadorapp.ui.viewmodel.DetalleViewModel
 import cl.duoc.probadorapp.ui.viewmodel.EquipoViewModel
+import cl.duoc.probadorapp.ui.viewmodel.FeriadosViewModel
 import cl.duoc.probadorapp.ui.viewmodel.HistorialViewModel
 import cl.duoc.probadorapp.ui.viewmodel.IncidenciasViewModel
 import cl.duoc.probadorapp.ui.viewmodel.JefaturaViewModel
@@ -133,6 +139,7 @@ import cl.duoc.probadorapp.ui.viewmodel.ResponderSolicitudViewModel
 import cl.duoc.probadorapp.ui.viewmodel.ResumenIncidenciaViewModel
 import cl.duoc.probadorapp.ui.viewmodel.SesionViewModel
 import cl.duoc.probadorapp.ui.viewmodel.SimuladorViewModel
+import cl.duoc.probadorapp.ui.viewmodel.SincronizacionViewModel
 import cl.duoc.probadorapp.ui.viewmodel.SolicitudesViewModel
 import cl.duoc.probadorapp.ui.viewmodel.TurnosViewModel
 import kotlinx.coroutines.flow.combine
@@ -165,6 +172,8 @@ object Rutas {
     const val CONFIGURAR_PROBADOR = "configurar_probador/{probadorId}"
     const val EQUIPO = "equipo"
     const val SIMULADOR = "simulador"
+    const val FERIADOS = "feriados"
+    const val SERVIDOR = "servidor"
 
     fun detalle(id: String) = "detalle/$id"
     fun numero(departamentoId: String) = "numero/$departamentoId"
@@ -349,9 +358,12 @@ private fun AppPersonal(c: Contenedor, ancho: WindowWidthSizeClass) {
             // ------------------------------------------------------------ Personal
             composable(Rutas.PERSONAL) {
                 val vm: PersonalViewModel = viewModel(factory = viewModelFactory { initializer { PersonalViewModel(c.repo, c.sesion) } })
+                val vmFeriados: FeriadosViewModel = viewModel(factory = viewModelFactory { initializer { FeriadosViewModel(c.feriados, c.reloj) } })
                 MarcoPersonal(usuario, Rutas.PERSONAL, nav, c, ancho) {
                     PantallaPersonal(
                         vm,
+                        feriados = vmFeriados,
+                        alVerFeriados = { nav.navigate(Rutas.FERIADOS) },
                         alMover = { nav.navigate(Rutas.mover(it)) },
                         alVerHistorial = { nav.navigate(Rutas.historial(it)) },
                         alCambiarJefatura = { nav.navigate(Rutas.JEFATURA) },
@@ -413,6 +425,17 @@ private fun AppPersonal(c: Contenedor, ancho: WindowWidthSizeClass) {
             composable(Rutas.EQUIPO) {
                 val vm: EquipoViewModel = viewModel(factory = viewModelFactory { initializer { EquipoViewModel(c.repo, c.equipo) } })
                 MarcoPersonal(usuario, Rutas.EQUIPO, nav, c, ancho) { PantallaEquipo(vm, alVolver = null, alGuardar = { nav.navigate(Rutas.PANEL) { popUpTo(Rutas.PANEL) { inclusive = true } } }) }
+            }
+            // ------------------------------------------------------------ API externa y microservicios
+            composable(Rutas.FERIADOS) {
+                val vm: FeriadosViewModel = viewModel(factory = viewModelFactory { initializer { FeriadosViewModel(c.feriados, c.reloj) } })
+                MarcoPersonal(usuario, Rutas.FERIADOS, nav, c, ancho) { PantallaFeriados(vm) }
+            }
+            composable(Rutas.SERVIDOR) {
+                val vm: SincronizacionViewModel = viewModel(factory = viewModelFactory {
+                    initializer { SincronizacionViewModel(c.sincronizacion, BuildConfig.URL_MS_INCIDENCIAS, BuildConfig.URL_MS_PERSONAL) }
+                })
+                MarcoPersonal(usuario, Rutas.SERVIDOR, nav, c, ancho) { PantallaSincronizacion(vm) }
             }
             composable(Rutas.SIMULADOR) {
                 val vm: SimuladorViewModel = viewModel(factory = viewModelFactory {
@@ -504,6 +527,8 @@ private fun opcionesDe(usuario: Usuario?): List<OpcionMenu> = buildList {
         add(OpcionMenu("Personal", Icons.Filled.Groups, Rutas.PERSONAL))
         add(OpcionMenu("Solicitudes", Icons.AutoMirrored.Filled.Send, Rutas.SOLICITUDES))
         add(OpcionMenu("Historial", Icons.Filled.History, Rutas.HISTORIAL_MENU))
+        add(OpcionMenu("Feriados", Icons.Filled.Event, Rutas.FERIADOS))
+        add(OpcionMenu("Servidor", Icons.Filled.Cloud, Rutas.SERVIDOR))
         add(OpcionMenu("Ajustes", Icons.Filled.Settings, Rutas.AJUSTES))
     }
     if (usuario?.rol == Rol.JEFE_TIENDA) {
