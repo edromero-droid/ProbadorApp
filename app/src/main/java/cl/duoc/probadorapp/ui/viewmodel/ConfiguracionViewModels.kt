@@ -60,9 +60,10 @@ class ConfigurarProbadorViewModel(
     private val repo: RepositorioTienda,
     private val motor: MotorReglas,
 ) : ViewModelConMensaje() {
+    // Debe declararse antes de flujo: inicial() llama a validar(), que lee tocados.
+    private val tocados = mutableSetOf<String>()
     private val flujo = MutableStateFlow(inicial())
     val estado: StateFlow<ConfigurarProbadorUi> = flujo.asStateFlow()
-    private val tocados = mutableSetOf<String>()
 
     private fun inicial(): ConfigurarProbadorUi {
         val e = repo.estado.value
