@@ -290,6 +290,27 @@ class MotorReglas(
     }
 
     /**
+     * Elimina una incidencia registrada por error (por ejemplo, en el probador equivocado).
+     * Si el probador quedó En revisión solo por ella, vuelve a quedar Libre.
+     * La eliminación se envía al microservicio en la siguiente sincronización.
+     */
+    suspend fun eliminarIncidencia(incidenciaId: String) {
+        val nuevos = mutableListOf<Llamado>()
+        repo.transaccion { e ->
+            val inc = e.incidencias[incidenciaId] ?: return@transaccion e to Unit
+            var s = e.copy(incidencias = e.incidencias - inc.id)
+            val p = s.probadores[inc.probadorId]
+            if (p != null && p.estado == EstadoGuardado.EN_REVISION &&
+                Reglas.liberarRevision(p.prendasDentro.count { it.retirada == null }, s.incidenciasAbiertas(p.id))
+            ) {
+                s = s.copy(probadores = s.probadores + (p.id to p.copy(estado = EstadoGuardado.LIBRE)))
+            }
+            asignarTodo(s, nuevos) to Unit
+        }
+        nuevos.forEach { llamadosFlujo.tryEmit(it) }
+    }
+
+    /**
      * RF-37: aplica los parámetros de operación y los mínimos de personal.
      * El tiempo máximo nuevo solo afecta a las ocupaciones que empiecen después (RN-19).
      */

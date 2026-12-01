@@ -177,6 +177,8 @@ data class IncidenciasUi(
     val departamentos: List<Departamento> = emptyList(),
     val departamentoId: String = "",
     val puedeElegirDepartamento: Boolean = false,
+    /** Las jefaturas pueden eliminar una incidencia registrada por error. */
+    val puedeEliminar: Boolean = false,
     val abiertas: List<IncidenciaUi> = emptyList(),
     val cerradas: List<IncidenciaUi> = emptyList(),
 )
@@ -201,6 +203,11 @@ class IncidenciasViewModel(
         viewModelScope.launch { motor.cerrarIncidencia(id) }
     }
 
+    fun eliminar(id: String) {
+        if (!estado.value.puedeEliminar) return
+        viewModelScope.launch { motor.eliminarIncidencia(id) }
+    }
+
     private fun construir(e: EstadoTienda, elegido: String?, u: Usuario?): IncidenciasUi {
         val depId = departamentoVisible(e, elegido, u) ?: return IncidenciasUi()
         val lista = e.incidencias.values
@@ -211,6 +218,7 @@ class IncidenciasViewModel(
             departamentos = e.departamentos.values.toList(),
             departamentoId = depId,
             puedeElegirDepartamento = u?.rol == Rol.JEFE_TIENDA,
+            puedeEliminar = u?.rol == Rol.JEFE_TIENDA || u?.rol == Rol.JEFE_DEPARTAMENTO,
             abiertas = lista.filter { it.abierta },
             cerradas = lista.filter { !it.abierta },
         )

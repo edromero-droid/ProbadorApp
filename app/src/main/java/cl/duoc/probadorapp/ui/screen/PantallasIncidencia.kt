@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Description
@@ -205,6 +206,7 @@ fun PantallaIncidencias(vm: IncidenciasViewModel, alReportar: () -> Unit, alAbri
     val ui by vm.estado.collectAsStateWithLifecycle()
     var pestana by rememberSaveable { mutableStateOf(0) }
     var porCerrar by remember { mutableStateOf<IncidenciaUi?>(null) }
+    var porEliminar by remember { mutableStateOf<IncidenciaUi?>(null) }
     Scaffold(
         topBar = { TopAppBar(title = { Text("Incidencias", fontWeight = FontWeight.ExtraBold) }, navigationIcon = { BotonMenu() }) },
         floatingActionButton = {
@@ -235,7 +237,13 @@ fun PantallaIncidencias(vm: IncidenciasViewModel, alReportar: () -> Unit, alAbri
                 ) {
                     item { Spacer(Modifier.height(4.dp)) }
                     items(lista, key = { it.id }) { i ->
-                        TarjetaIncidencia(i, alAbrir = { alAbrir(i.id) }, alCerrar = { porCerrar = i }, modifier = Modifier.animateItem())
+                        TarjetaIncidencia(
+                            i,
+                            alAbrir = { alAbrir(i.id) },
+                            alCerrar = { porCerrar = i },
+                            alEliminar = if (ui.puedeEliminar) ({ porEliminar = i }) else null,
+                            modifier = Modifier.animateItem(),
+                        )
                     }
                     item { Spacer(Modifier.height(88.dp)) }
                 }
@@ -251,10 +259,26 @@ fun PantallaIncidencias(vm: IncidenciasViewModel, alReportar: () -> Unit, alAbri
             dismissButton = { TextButton(onClick = { porCerrar = null }) { Text("Cancelar") } },
         )
     }
+    porEliminar?.let { i ->
+        AlertDialog(
+            onDismissRequest = { porEliminar = null },
+            icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+            title = { Text("Eliminar incidencia") },
+            text = { Text("¿Eliminar la incidencia del probador ${i.codigo}? Úselo solo si se registró por error. También se elimina del servidor.") },
+            confirmButton = { TextButton(onClick = { vm.eliminar(i.id); porEliminar = null }) { Text("Eliminar") } },
+            dismissButton = { TextButton(onClick = { porEliminar = null }) { Text("Cancelar") } },
+        )
+    }
 }
 
 @Composable
-private fun TarjetaIncidencia(i: IncidenciaUi, alAbrir: () -> Unit, alCerrar: () -> Unit, modifier: Modifier = Modifier) {
+private fun TarjetaIncidencia(
+    i: IncidenciaUi,
+    alAbrir: () -> Unit,
+    alCerrar: () -> Unit,
+    alEliminar: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     Card(onClick = alAbrir, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(
@@ -276,6 +300,9 @@ private fun TarjetaIncidencia(i: IncidenciaUi, alAbrir: () -> Unit, alCerrar: ()
             }
             if (i.abierta) {
                 TextButton(onClick = alCerrar) { Text("Cerrar") }
+            }
+            if (alEliminar != null) {
+                IconButton(onClick = alEliminar) { Icon(Icons.Filled.Delete, contentDescription = "Eliminar incidencia") }
             }
         }
     }
